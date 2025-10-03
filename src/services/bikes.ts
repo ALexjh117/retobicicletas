@@ -6,7 +6,7 @@ export const getBikes = async () => {
     .from('bicicleta')
     .select('*')
     .order('marca');
-  
+
   if (error) throw error;
   return data as Bicicleta[];
 };
@@ -17,7 +17,7 @@ export const getAvailableBikes = async () => {
     .select('*')
     .eq('estado', 'disponible')
     .order('marca');
-  
+
   if (error) throw error;
   return data as Bicicleta[];
 };
@@ -28,7 +28,7 @@ export const createBike = async (bike: Omit<Bicicleta, 'id'>) => {
     .insert([bike])
     .select()
     .single();
-  
+
   if (error) throw error;
   return data as Bicicleta;
 };
@@ -39,10 +39,10 @@ export const updateBike = async (id: string, updates: Partial<Bicicleta>) => {
     .update(updates)
     .eq('id', id)
     .select()
-    .single();
-  
+   
+
   if (error) throw error;
-  return data as Bicicleta;
+  return data?.[0] as Bicicleta;
 };
 
 export const deleteBike = async (id: string) => {
@@ -50,7 +50,7 @@ export const deleteBike = async (id: string) => {
     .from('bicicleta')
     .delete()
     .eq('id', id);
-  
+
   if (error) throw error;
 };
 

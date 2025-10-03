@@ -53,7 +53,7 @@ export const EventList = ({ onEdit, onDelete, isAdmin }: EventListProps) => {
     setError('');
 
     try {
-      await joinEvent(usuario.id, eventoId);
+      await joinEvent(eventoId);
       setJoinedEvents(prev => new Set(prev).add(eventoId));
     } catch (err: any) {
       setError(err.message || 'Error al inscribirse');

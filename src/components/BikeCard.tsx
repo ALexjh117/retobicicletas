@@ -14,6 +14,14 @@ export const BikeCard = ({ bike, onRent, onEdit, onDelete, isAdmin }: BikeCardPr
 
   return (
     <Card className={`h-100 ${!isAvailable ? 'border-danger' : ''}`}>
+      {bike.imagen_url && (
+        <Card.Img 
+          variant="top" 
+         src={bike.imagen_url || '/placeholder-bike.png'}
+          style={{ height: '180px', objectFit: 'cover' }} 
+        />
+      )}
+      
       <Card.Body>
         <Card.Title className="d-flex justify-content-between align-items-center">
           <span>{bike.marca || 'Sin marca'}</span>

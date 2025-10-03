@@ -7,6 +7,7 @@ import { EventForm } from '../components/EventForm';
 import { MapView } from '../components/MapView';
 import { Bicicleta, Evento, GananciasMensuales } from '../types/db';
 import { createBike, updateBike, deleteBike } from '../services/bikes';
+import { uploadBicicletaImage } from '../services/storage';
 import { deleteEvent } from '../services/events';
 import { getMonthlyEarnings, getTotalEarnings } from '../services/stats';
 
@@ -18,6 +19,9 @@ export default function AdminDashboard() {
   const [earnings, setEarnings] = useState<GananciasMensuales[]>([]);
   const [totalEarnings, setTotalEarnings] = useState(0);
   const [error, setError] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+const [bikeFile, setBikeFile] = useState<File | null>(null);
+
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Form states
@@ -42,6 +46,11 @@ export default function AdminDashboard() {
       console.error('Error loading earnings:', err);
     }
   };
+const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  if (e.target.files && e.target.files[0]) {
+    setFile(e.target.files[0]);
+  }
+};
 
   const handleEditBike = (bike: Bicicleta) => {
     setEditingBike(bike);
@@ -59,33 +68,46 @@ export default function AdminDashboard() {
     setShowBikeModal(true);
   };
 
-  const handleSaveBike = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    setError('');
+ const handleSaveBike = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setSaving(true);
+  setError('');
 
-    try {
-      const bikeData = {
-        marca,
-        color,
-        estado: 'disponible' as const,
-        precio_alquiler: Number(precioAlquiler)
-      };
+  try {
+    let imageUrl: string | null = editingBike?.imagen_url || null;
 
-      if (editingBike) {
-        await updateBike(editingBike.id, bikeData);
-      } else {
-        await createBike(bikeData);
-      }
-
-      setShowBikeModal(false);
-      setRefreshKey(prev => prev + 1);
-    } catch (err: any) {
-      setError(err.message || 'Error al guardar la bicicleta');
-    } finally {
-      setSaving(false);
+    // Si hay archivo seleccionado
+    if (file) {
+      // Si es bici nueva, generamos un id temporal
+      const bikeId = editingBike?.id || `${Date.now()}`;
+      imageUrl = await uploadBicicletaImage(file, bikeId);
     }
-  };
+
+    const bikeData = {
+      marca,
+      color,
+      estado: 'disponible' as const,
+      precio_alquiler: Number(precioAlquiler),
+      imagen_url: imageUrl,
+    };
+
+    if (editingBike) {
+      await updateBike(editingBike.id, bikeData);
+    } else {
+      await createBike(bikeData);
+    }
+
+    setShowBikeModal(false);
+    setFile(null);
+    setRefreshKey(prev => prev + 1);
+  } catch (err: any) {
+    setError(err.message || 'Error al guardar la bicicleta');
+  } finally {
+    setSaving(false);
+  }
+};
+
+
 
   const handleDeleteBike = async (bikeId: string) => {
     if (!confirm('¿Estás seguro de eliminar esta bicicleta?')) return;
@@ -204,6 +226,15 @@ export default function AdminDashboard() {
                 required
               />
             </Form.Group>
+            <Form.Group className="mb-3">
+  <Form.Label>Imagen</Form.Label>
+  <Form.Control
+    type="file"
+    accept="image/*"
+    onChange={handleFileChange}
+  />
+</Form.Group>
+
 
             <Form.Group className="mb-3">
               <Form.Label>Color</Form.Label>

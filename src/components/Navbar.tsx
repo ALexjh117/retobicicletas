@@ -13,9 +13,10 @@ export const Navbar = () => {
   };
 
   return (
-    <BSNavbar bg="primary" variant="dark" expand="lg" className="mb-4">
+    <BSNavbar bg="black" variant="dark" expand="lg" className="mb-4">
       <Container>
-        <BSNavbar.Brand href="/">🚴 SENA Bici</BSNavbar.Brand>
+        <img src="/img/loguito-insano.png" alt="" width={200} height={200} />
+        <BSNavbar.Brand href="/"> SENA Bici</BSNavbar.Brand>
         <BSNavbar.Toggle aria-controls="basic-navbar-nav" />
         <BSNavbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto align-items-center">

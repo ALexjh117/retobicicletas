@@ -25,15 +25,17 @@ export const getMonthlyEarnings = async (): Promise<GananciasMensuales[]> => {
   const result: GananciasMensuales[] = Array.from(earningsByMonth.entries())
     .map(([key, total]) => {
       const [anio, mes] = key.split('-');
+      const numeroMes = Number(mes);
       return {
-        mes: new Date(Number(anio), Number(mes) - 1).toLocaleString('es', { month: 'long', year: 'numeric' }),
+        mes: new Date(Number(anio), numeroMes - 1).toLocaleString('es', { month: 'long', year: 'numeric' }),
         anio: Number(anio),
+        numeroMes,
         total: Math.round(total * 100) / 100
       };
     })
     .sort((a, b) => {
       if (a.anio !== b.anio) return b.anio - a.anio;
-      return b.mes.localeCompare(a.mes);
+      return b.numeroMes - a.numeroMes;
     });
 
   return result;
@@ -52,11 +54,44 @@ export const getTotalEarnings = async (): Promise<number> => {
 };
 
 export const getRentedBikesWithLocation = async () => {
-  const { data, error } = await supabase
+  const { data: rentals, error: rentalsError } = await supabase
     .from('alquiler')
-    .select('*, bicicleta(*), usuario(*)')
+    .select('id, usuario_id, bicicleta_id, fecha_inicio')
     .is('fecha_fin', null);
 
-  if (error) throw error;
-  return data;
+  if (rentalsError) throw rentalsError;
+  if (!rentals || rentals.length === 0) return [];
+
+  const bikeIds = rentals.map(r => r.bicicleta_id);
+  const { data: bikes, error: bikesError } = await supabase
+    .from('bicicleta')
+    .select('id, marca, color')
+    .in('id', bikeIds);
+
+  if (bikesError) throw bikesError;
+
+  const userIds = rentals.map(r => r.usuario_id);
+  const { data: users, error: usersError } = await supabase
+    .from('usuarios')
+    .select('id, nombre')
+    .in('id', userIds);
+
+  if (usersError) throw usersError;
+
+  return rentals.map(rental => {
+    const bike = bikes?.find(b => b.id === rental.bicicleta_id);
+    const user = users?.find(u => u.id === rental.usuario_id);
+
+    return {
+      id: rental.id,
+      bicicleta: {
+        marca: bike?.marca || 'Desconocida',
+        color: bike?.color || 'Desconocido'
+      },
+      usuario: {
+        nombre: user?.nombre || 'Desconocido'
+      },
+      fecha_inicio: rental.fecha_inicio
+    };
+  });
 };

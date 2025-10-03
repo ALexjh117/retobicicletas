@@ -10,7 +10,7 @@ export default function Login() {
       <Row className="justify-content-center">
         <Col md={6} lg={5}>
           <div className="text-center mb-4">
-            <h1>🚴 SENA Bici</h1>
+            <h1> SENA BMW</h1>
             <p className="text-muted">Sistema de Alquiler de Bicicletas</p>
           </div>
           <AuthForm

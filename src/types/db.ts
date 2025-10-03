@@ -12,6 +12,7 @@ export interface Bicicleta {
   color: string | null;
   estado: 'disponible' | 'no_disponible';
   precio_alquiler: number | null;
+  imagen_url: string | null;
 }
 
 export interface Regional {

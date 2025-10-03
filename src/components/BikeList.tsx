@@ -23,7 +23,7 @@ export const BikeList = ({ onRent, onEdit, onDelete, isAdmin, availableOnly = fa
       setError('');
       const data = availableOnly ? await getAvailableBikes() : await getBikes();
       setBikes(data);
-    } catch (err: any) {
+    } catch (err :any) {
       setError(err.message || 'Error al cargar bicicletas');
     } finally {
       setLoading(false);

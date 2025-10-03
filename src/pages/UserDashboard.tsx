@@ -46,7 +46,7 @@ export default function UserDashboard() {
   return (
     <>
       <Navbar />
-      <Container className="py-4">
+      <Container className="py-7">
         <h2 className="mb-4">Panel de Usuario</h2>
         
         <LeasePanel />
