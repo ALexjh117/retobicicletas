@@ -9,6 +9,8 @@ interface BikeCardProps {
   isAdmin?: boolean;
 }
 
+
+
 export const BikeCard = ({ bike, onRent, onEdit, onDelete, isAdmin }: BikeCardProps) => {
   const isAvailable = bike.estado === 'disponible';
 

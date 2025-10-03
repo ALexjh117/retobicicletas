@@ -21,27 +21,48 @@ export default function UserDashboard() {
     setError('');
   };
 
-  const handleConfirmRent = async () => {
-    if (!selectedBike || !usuario) return;
+ const handleConfirmRent = async () => {
+  if (!selectedBike || !usuario) return;
 
-    setRenting(true);
-    setError('');
+  setRenting(true);
+  setError('');
 
-    try {
-      await rentBike(
-        usuario.id,
-        selectedBike.id,
-        selectedBike.precio_alquiler || 0,
-        usuario.estrato || 3
-      );
-      setShowRentModal(false);
-      setSelectedBike(null);
-    } catch (err: any) {
-      setError(err.message || 'Error al alquilar la bicicleta');
-    } finally {
+  if (!navigator.geolocation) {
+    setError('Tu navegador no soporta geolocalización.');
+    setRenting(false);
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      try {
+        await rentBike(
+          usuario.id,
+          selectedBike.id,
+          selectedBike.precio_alquiler || 0,
+          usuario.estrato || 3,
+          lat,
+          lng
+        );
+        setShowRentModal(false);
+        setSelectedBike(null);
+      } catch (err: any) {
+        setError(err.message || 'Error al alquilar la bicicleta');
+      } finally {
+        setRenting(false);
+      }
+    },
+    (err) => {
+      console.error(err);
+      setError('No se pudo obtener tu ubicación.');
       setRenting(false);
-    }
-  };
+    },
+    { enableHighAccuracy: true }
+  );
+};
 
   return (
     <>

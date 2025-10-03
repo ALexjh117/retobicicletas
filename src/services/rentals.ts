@@ -8,7 +8,7 @@ const calcularDescuentoPorEstrato = (estrato: number): number => {
   return 0.00;
 };
 
-export const rentBike = async (userId: string, bikeId: string, precioBase: number, estrato: number) => {
+export const rentBike = async (userId: string, bikeId: string, precioBase: number, estrato: number, lat?:number,lng?:number) => {
   const { data: bike, error: bikeError } = await supabase
     .from('bicicleta')
     .select('estado')
@@ -26,7 +26,9 @@ export const rentBike = async (userId: string, bikeId: string, precioBase: numbe
     fecha_inicio: new Date().toISOString(),
     fecha_fin: null,
     precio_base: precioBase,
-    valor_total: null
+    valor_total: null,
+      ubicacion_inicio_lat: lat ?? null,
+    ubicacion_inicio_lng: lng ?? null
   };
 
   const { data, error } = await supabase

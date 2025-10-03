@@ -24,6 +24,8 @@ interface RentedBike {
     nombre: string;
   };
   fecha_inicio: string;
+  ubicacion_inicio_lat: number | null;
+  ubicacion_inicio_lng: number | null;
 }
 
 export const MapView = () => {
@@ -31,7 +33,7 @@ export const MapView = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Coordenadas de Popayán, Cauca
+  // Coordenadas de Popayán como fallback
   const defaultPosition: [number, number] = [2.4419, -76.6063];
 
   const loadRentedBikes = useCallback(async () => {
@@ -65,13 +67,16 @@ export const MapView = () => {
     return <Alert variant="danger">{error}</Alert>;
   }
 
-  // Generar posiciones aleatorias cerca de Popayán para demostración
-  const generatePosition = (index: number): [number, number] => {
-    const offset = 0.05;
-    const lat = defaultPosition[0] + (Math.random() - 0.5) * offset;
-    const lng = defaultPosition[1] + (Math.random() - 0.5) * offset;
-    return [lat, lng];
-  };
+  // Centrar el mapa en la primera bicicleta alquilada si existe
+  const mapCenter: [number, number] =
+    rentedBikes.length &&
+    rentedBikes[0].ubicacion_inicio_lat &&
+    rentedBikes[0].ubicacion_inicio_lng
+      ? [
+          Number(rentedBikes[0].ubicacion_inicio_lat),
+          Number(rentedBikes[0].ubicacion_inicio_lng),
+        ]
+      : defaultPosition;
 
   return (
     <Card>
@@ -80,25 +85,30 @@ export const MapView = () => {
       </Card.Header>
       <Card.Body className="p-0">
         <div style={{ height: '500px', width: '100%' }}>
-          <MapContainer
-            center={defaultPosition}
-            zoom={13}
-            style={{ height: '100%', width: '100%' }}
-          >
+          <MapContainer center={mapCenter} zoom={13} style={{ height: '100%', width: '100%' }}>
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
-            
-            {rentedBikes.map((rental, index) => {
-              const position = generatePosition(index);
+
+            {rentedBikes.map((rental) => {
+              if (rental.ubicacion_inicio_lat == null || rental.ubicacion_inicio_lng == null) return null;
+
+              const position: [number, number] = [
+                Number(rental.ubicacion_inicio_lat),
+                Number(rental.ubicacion_inicio_lng),
+              ];
+
               return (
                 <Marker key={rental.id} position={position}>
                   <Popup>
                     <div>
-                      <strong>{rental.bicicleta.marca}</strong><br />
-                      Color: {rental.bicicleta.color}<br />
-                      Usuario: {rental.usuario.nombre}<br />
+                      <strong>{rental.bicicleta.marca}</strong>
+                      <br />
+                      Color: {rental.bicicleta.color}
+                      <br />
+                      Usuario: {rental.usuario.nombre}
+                      <br />
                       Desde: {new Date(rental.fecha_inicio).toLocaleString('es-CO')}
                     </div>
                   </Popup>
@@ -107,7 +117,7 @@ export const MapView = () => {
             })}
           </MapContainer>
         </div>
-        
+
         {rentedBikes.length === 0 && (
           <Alert variant="info" className="m-3">
             No hay bicicletas alquiladas en este momento.

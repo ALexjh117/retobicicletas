@@ -54,10 +54,11 @@ export const getTotalEarnings = async (): Promise<number> => {
 };
 
 export const getRentedBikesWithLocation = async () => {
-  const { data: rentals, error: rentalsError } = await supabase
-    .from('alquiler')
-    .select('id, usuario_id, bicicleta_id, fecha_inicio')
-    .is('fecha_fin', null);
+const { data: rentals, error: rentalsError } = await supabase
+  .from('alquiler')
+  .select('id, usuario_id, bicicleta_id, fecha_inicio, ubicacion_inicio_lat, ubicacion_inicio_lng')
+  .is('fecha_fin', null);
+
 
   if (rentalsError) throw rentalsError;
   if (!rentals || rentals.length === 0) return [];
@@ -91,7 +92,9 @@ export const getRentedBikesWithLocation = async () => {
       usuario: {
         nombre: user?.nombre || 'Desconocido'
       },
-      fecha_inicio: rental.fecha_inicio
+      fecha_inicio: rental.fecha_inicio,
+        ubicacion_inicio_lat: rental.ubicacion_inicio_lat,
+    ubicacion_inicio_lng: rental.ubicacion_inicio_lng
     };
   });
 };
